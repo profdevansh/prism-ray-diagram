@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prism Ray Tracing Simulator | Devansh Mittal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="prism-icon">▲</span>
+                    <h1>PRISM OPTICS SIMULATOR</h1>
+                </div>
+                <div class="header-credit">
+                    <div class="credit-text">
+                        <span class="developer-tag">LEAD DEVELOPER</span>
+                        <span class="developer-name">Devansh Mittal</span>
+                    </div>
+                    <div class="header-avatar-container">
+                        <img src="Photo - Devansh Mittal.png" alt="Devansh Mittal" class="header-profile-avatar">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="app-main">
+            <!-- Simulation Canvas Card -->
+            <div class="canvas-card card">
+                <div class="canvas-header">
+                    <span class="status-badge" id="statusBadge">Refraction</span>
+                    <div class="canvas-tips">
+                        <span>💡 Drag the <strong>Apex vertex</strong> to change angle, or drag the <strong>laser entry handle</strong> along the face.</span>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="opticsCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Sidebar Controls -->
+            <div class="sidebar">
+                <!-- Controls Card (Configuration) - NOW FIRST -->
+                <div class="controls-card card">
+                    <h2>Configuration</h2>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Prism Angle (<span class="math-sym">A</span>)</span>
+                            <span class="value-display" id="prismAngleVal">60°</span>
+                        </div>
+                        <input type="range" id="prismAngle" min="10" max="120" value="60" step="1">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Refractive Index (<span class="math-sym">n</span>)</span>
+                            <span class="value-display" id="refractiveIndexVal">1.50</span>
+                        </div>
+                        <input type="range" id="refractiveIndex" min="1.00" max="2.50" value="1.50" step="0.01">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Angle of Incidence (<span class="math-sym">i₁</span>)</span>
+                            <span class="value-display" id="incidentAngleVal">45.0°</span>
+                        </div>
+                        <input type="range" id="incidentAngle" min="-90.0" max="90.0" value="45.0" step="0.5">
+                    </div>
+
+                    <div class="control-group">
+                        <span class="group-title">Ray Color Theme</span>
+                        <div class="color-picker-grid">
+                            <button class="color-btn active" data-color="#00ff66" data-glow="rgba(0, 255, 102, 0.6)" style="background-color: #00ff66;"></button>
+                            <button class="color-btn" data-color="#ff3b30" data-glow="rgba(255, 59, 48, 0.6)" style="background-color: #ff3b30;"></button>
+                            <button class="color-btn" data-color="#00d2ff" data-glow="rgba(0, 210, 255, 0.6)" style="background-color: #00d2ff;"></button>
+                            <button class="color-btn" data-color="#ffcc00" data-glow="rgba(255, 204, 0, 0.6)" style="background-color: #ffcc00;"></button>
+                            <button class="color-btn" data-color="#af52de" data-glow="rgba(175, 82, 222, 0.6)" style="background-color: #af52de;"></button>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showNormals" checked>
+                            <span class="slider-round"></span>
+                            <span class="toggle-label">Show Surface Normals</span>
+                        </label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showExtensions" checked>
+                            <span class="slider-round"></span>
+                            <span class="toggle-label">Show Deviation Extensions</span>
+                        </label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="showLabels" checked>
+                            <span class="slider-round"></span>
+                            <span class="toggle-label">Show Dynamic Angle Labels</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dashboard Card - NOW SECOND -->
+                <div class="dashboard-card card">
+                    <h2>Physics Dashboard</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Critical Angle (θ<sub>c</sub>)</span>
+                            <span class="stat-value" id="valCritical">41.8°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Incident Angle (i₁)</span>
+                            <span class="stat-value" id="valIncidence">45.0°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Refraction Angle (r₁)</span>
+                            <span class="stat-value" id="valRefraction1">28.1°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Incidence at Face 2 (r₂)</span>
+                            <span class="stat-value" id="valIncidence2">31.9°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Emergence Angle (i₂)</span>
+                            <span class="stat-value" id="valEmergence">52.9°</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Deviation Angle (δ)</span>
+                            <span class="stat-value" id="valDeviation">37.9°</span>
+                        </div>
+                    </div>
+
+                    <div class="explanation-box">
+                        <h3>Optics Analysis</h3>
+                        <p id="physicsExplanation">Adjust the parameters to begin tracing the light ray path.</p>
+                    </div>
+                </div>
+
+                <!-- Developer Profile Card - NOW THIRD (Compact Banner) -->
+                <div class="profile-card card">
+                    <div class="profile-layout-compact">
+                        <div class="compact-info">
+                            <h2 class="profile-name">Devansh Mittal</h2>
+                            <p class="profile-title">Lead Developer & Physics App Engineer</p>
+                        </div>
+                        <span class="status-tag">System Architect</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>Engineered & Designed by <span class="highlight-name">Devansh Mittal</span> &copy; 2026 | Dedicated to Visual & Physical Exploration</p>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
